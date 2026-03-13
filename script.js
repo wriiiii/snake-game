@@ -9,6 +9,15 @@ const gridSize = 20;
 const tileCount = canvas.width / gridSize;
 const stepInterval = 120;
 
+const palette = {
+  grid: "rgba(109, 89, 122, 0.08)",
+  snake: "#58b98a",
+  snakeHead: "#2f8f6b",
+  food: "#ff8fab",
+  stem: "#7bb661",
+  glow: "rgba(255, 143, 171, 0.22)",
+};
+
 const directionMap = {
   ArrowUp: { x: 0, y: -1 },
   ArrowDown: { x: 0, y: 1 },
@@ -41,7 +50,7 @@ function startGame() {
   gameOver = false;
   lastStepTime = 0;
   scoreElement.textContent = score;
-  finalScoreElement.textContent = `Score: ${score}`;
+  finalScoreElement.textContent = `Magic Apples: ${score}`;
   overlayElement.classList.add("hidden");
   draw();
 }
@@ -94,7 +103,7 @@ function update() {
   if (ateFood) {
     score += 1;
     scoreElement.textContent = score;
-    finalScoreElement.textContent = `Score: ${score}`;
+    finalScoreElement.textContent = `Magic Apples: ${score}`;
     food = spawnFood();
   } else {
     snake.pop();
@@ -103,12 +112,12 @@ function update() {
 
 function endGame() {
   gameOver = true;
-  finalScoreElement.textContent = `Score: ${score}`;
+  finalScoreElement.textContent = `Magic Apples: ${score}`;
   overlayElement.classList.remove("hidden");
 }
 
 function drawGrid() {
-  context.strokeStyle = "rgba(20, 33, 61, 0.08)";
+  context.strokeStyle = palette.grid;
   context.lineWidth = 1;
 
   for (let i = 0; i <= tileCount; i += 1) {
@@ -134,19 +143,64 @@ function drawRoundedTile(x, y, color, inset = 2, radius = 6) {
   context.beginPath();
   context.roundRect(left, top, size, size, radius);
   context.fill();
+
+  return { left, top, size };
+}
+
+function drawApple(x, y) {
+  const centerX = x * gridSize + gridSize / 2;
+  const centerY = y * gridSize + gridSize / 2 + 1;
+
+  context.fillStyle = palette.glow;
+  context.beginPath();
+  context.arc(centerX, centerY, 9, 0, Math.PI * 2);
+  context.fill();
+
+  context.fillStyle = palette.food;
+  context.beginPath();
+  context.arc(centerX - 3, centerY + 1, 5.4, 0, Math.PI * 2);
+  context.arc(centerX + 3, centerY + 1, 5.4, 0, Math.PI * 2);
+  context.fill();
+
+  context.strokeStyle = palette.stem;
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(centerX, centerY - 5);
+  context.quadraticCurveTo(centerX + 1, centerY - 11, centerX + 5, centerY - 10);
+  context.stroke();
+
+  context.fillStyle = "rgba(255,255,255,0.45)";
+  context.beginPath();
+  context.arc(centerX - 4, centerY - 1, 1.8, 0, Math.PI * 2);
+  context.fill();
+}
+
+function drawSnakeSegment(segment, index) {
+  const isHead = index === 0;
+  const color = isHead ? palette.snakeHead : palette.snake;
+  const radius = isHead ? 8 : 7;
+  const { left, top, size } = drawRoundedTile(segment.x, segment.y, color, 2, radius);
+
+  context.fillStyle = isHead ? "rgba(255,255,255,0.24)" : "rgba(255,255,255,0.18)";
+  context.beginPath();
+  context.roundRect(left + 2, top + 2, size - 5, size / 2.7, radius);
+  context.fill();
+
+  if (isHead) {
+    const eyeY = top + size * 0.38;
+    context.fillStyle = "#f8fff9";
+    context.beginPath();
+    context.arc(left + size * 0.36, eyeY, 1.8, 0, Math.PI * 2);
+    context.arc(left + size * 0.64, eyeY, 1.8, 0, Math.PI * 2);
+    context.fill();
+  }
 }
 
 function draw() {
   context.clearRect(0, 0, canvas.width, canvas.height);
   drawGrid();
-
-  drawRoundedTile(food.x, food.y, "#e76f51", 3, 8);
-
-  snake.forEach((segment, index) => {
-    const color = index === 0 ? "#1d6f66" : "#2a9d8f";
-    const radius = index === 0 ? 8 : 6;
-    drawRoundedTile(segment.x, segment.y, color, 2, radius);
-  });
+  drawApple(food.x, food.y);
+  snake.forEach(drawSnakeSegment);
 }
 
 function gameLoop(timestamp) {

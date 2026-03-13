@@ -3,42 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Snake Game</title>
+  <title>Enchanted Snake</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="sky-glow sky-glow-left" aria-hidden="true"></div>
+  <div class="sky-glow sky-glow-right" aria-hidden="true"></div>
+
   <main class="game-shell">
-    <section class="game-panel" aria-label="Snake game">
+    <section class="game-panel" aria-label="Fairytale snake game">
       <div class="hud">
         <div>
-          <p class="eyebrow">Browser Arcade</p>
-          <h1>Snake</h1>
+          <p class="eyebrow">Moonlit Forest Arcade</p>
+          <h1>Enchanted Snake</h1>
+          <p class="subtitle">Guide the tiny forest dragon to glowing apples.</p>
         </div>
         <div class="score-card" aria-live="polite">
-          <span class="score-label">Score</span>
+          <span class="score-label">Magic Apples</span>
           <strong id="score">0</strong>
         </div>
       </div>
 
       <div class="board-frame">
+        <div class="board-decor board-decor-top" aria-hidden="true">✦ ✧ ✦</div>
         <canvas
           id="game"
           width="400"
           height="400"
-          aria-label="Snake game board"
+          aria-label="Fairytale snake game board"
         ></canvas>
+        <div class="board-decor board-decor-bottom" aria-hidden="true">🍄 🌿 🧚</div>
         <div id="overlay" class="overlay hidden" aria-live="assertive">
           <div class="overlay-card">
-            <p class="overlay-label">Game Over</p>
-            <h2 id="final-score">Score: 0</h2>
-            <p class="overlay-text">Press restart or hit space to play again.</p>
+            <p class="overlay-label">The spell fades</p>
+            <h2 id="final-score">Magic Apples: 0</h2>
+            <p class="overlay-text">Tap restart or press space to wander the forest again.</p>
           </div>
         </div>
       </div>
 
       <div class="controls">
-        <p>Use arrow keys or WASD to move.</p>
-        <button id="restart" type="button">Restart Game</button>
+        <p>Use arrow keys or WASD to wander through the enchanted woods.</p>
+        <button id="restart" type="button">Play Again</button>
       </div>
     </section>
   </main>
